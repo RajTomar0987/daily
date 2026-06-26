@@ -1,0 +1,17 @@
+{
+  "name": "Dailyvine",
+  "short_name": "Dailyvine",
+  "description": "Legal movie, TV show, anime, and actor discovery platform powered by TMDB.",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,51 +1,74 @@
-import { useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Suspense, lazy } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import HomePage from './pages/HomePage';
-import MoviesPage from './pages/MoviesPage';
-import AnimePage from './pages/AnimePage';
-import TVShowsPage from './pages/TVShowsPage';
-import MovieDetailPage from './pages/MovieDetailPage';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import ProfilePage from './pages/ProfilePage';
-import WatchlistPage from './pages/WatchlistPage';
+import ErrorBoundary from './components/ErrorBoundary';
+import PageLoader from './components/PageLoader';
+import PrivateRoute from './components/PrivateRoute';
+import { ROUTES } from './constants/routes';
+
+const HomePage = lazy(() => import('./pages/HomePage'));
+const MoviesPage = lazy(() => import('./pages/MoviesPage'));
+const AnimePage = lazy(() => import('./pages/AnimePage'));
+const TVShowsPage = lazy(() => import('./pages/TVShowsPage'));
+const MovieDetailPage = lazy(() => import('./pages/MovieDetailPage'));
+const SearchPage = lazy(() => import('./pages/SearchPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const SignupPage = lazy(() => import('./pages/SignupPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const WatchlistPage = lazy(() => import('./pages/WatchlistPage'));
+const ContinueWatchingPage = lazy(() => import('./pages/ContinueWatchingPage'));
+const ActorProfilePage = lazy(() => import('./pages/ActorProfilePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const OfflinePage = lazy(() => import('./pages/OfflinePage'));
 
 function App() {
-  const location = useLocation();
-
-  useEffect(() => {
-    const titles = {
-      '/home': 'Dailyvine',
-      '/movies': 'Movies · Dailyvine',
-      '/anime': 'Anime · Dailyvine',
-      '/tvshows': 'TV Shows · Dailyvine',
-      '/login': 'Login · Dailyvine',
-      '/signup': 'Sign Up · Dailyvine',
-      '/profile': 'Profile · Dailyvine',
-      '/watchlist': 'Watchlist · Dailyvine'
-    };
-
-    document.title = titles[location.pathname] || 'Dailyvine';
-  }, [location.pathname]);
-
   return (
     <div className="app-shell">
       <Navbar />
       <main>
-        <Routes>
-          <Route path="/" element={<Navigate to="/home" replace />} />
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/movies" element={<MoviesPage />} />
-          <Route path="/anime" element={<AnimePage />} />
-          <Route path="/tvshows" element={<TVShowsPage />} />
-          <Route path="/:mediaType/:id" element={<MovieDetailPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/watchlist" element={<WatchlistPage />} />
-        </Routes>
+        <ErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<Navigate to={ROUTES.home} replace />} />
+              <Route path={ROUTES.home} element={<HomePage />} />
+              <Route path={ROUTES.movies} element={<MoviesPage />} />
+              <Route path={ROUTES.anime} element={<AnimePage />} />
+              <Route path={ROUTES.tvShows} element={<TVShowsPage />} />
+              <Route
+                path={ROUTES.continueWatching}
+                element={(
+                  <PrivateRoute>
+                    <ContinueWatchingPage />
+                  </PrivateRoute>
+                )}
+              />
+              <Route path={ROUTES.search} element={<SearchPage />} />
+              <Route path="/actor/:id" element={<ActorProfilePage />} />
+              <Route path="/:mediaType/:id" element={<MovieDetailPage />} />
+              <Route path={ROUTES.login} element={<LoginPage />} />
+              <Route path={ROUTES.signup} element={<SignupPage />} />
+              <Route
+                path={ROUTES.profile}
+                element={(
+                  <PrivateRoute>
+                    <ProfilePage />
+                  </PrivateRoute>
+                )}
+              />
+              <Route
+                path={ROUTES.watchlist}
+                element={(
+                  <PrivateRoute>
+                    <WatchlistPage />
+                  </PrivateRoute>
+                )}
+              />
+              <Route path={ROUTES.offline} element={<OfflinePage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <Footer />
     </div>

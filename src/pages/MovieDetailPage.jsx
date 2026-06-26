@@ -1,28 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import axios from 'axios';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import MovieRow from '../components/MovieRow';
-
-const TMDB_ACCESS_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlZDEzMjJiMDUwMTM4NzNlYmE4ODZjNTM4OGZlN2ExZiIsIm5iZiI6MTc4MjQwOTY0MC4xMjk5OTk5LCJzdWIiOiI2YTNkNjlhN2MyZmJmNDcwMmI1MDVmMGMiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.87orrCXtwo7R9_Qv4s8EAVRbH_1LhvqAVYFiDfaKLqI';
-const POSTER_BASE = 'https://image.tmdb.org/t/p/w500';
-const BACKDROP_BASE = 'https://image.tmdb.org/t/p/original';
-const PROFILE_BASE = 'https://image.tmdb.org/t/p/w185';
-const GALLERY_BASE = 'https://image.tmdb.org/t/p/w780';
-
-function normalizeMovie(item, mediaType = 'movie') {
-  return {
-    id: item.id,
-    key: `${mediaType}-${item.id}`,
-    title: item.title || item.name || 'Untitled',
-    description: item.overview || 'A premium cinematic experience.',
-    genre: item.genres?.[0]?.name || 'Drama',
-    year: (item.release_date || item.first_air_date || '').slice(0, 4) || 'TBA',
-    rating: item.vote_average?.toFixed(1) || 'N/A',
-    poster: item.poster_path ? `${POSTER_BASE}${item.poster_path}` : '/images/placeholder.jpg',
-    backdrop: item.backdrop_path ? `${BACKDROP_BASE}${item.backdrop_path}` : '/images/placeholder.jpg',
-    mediaType
-  };
-}
+import { ROUTES } from '../constants/routes';
+import { useAuth } from '../contexts/AuthContext';
+import { useMediaLibrary } from '../contexts/MediaLibraryContext';
+import { usePageMeta } from '../hooks/usePageMeta';
+import { fetchMediaDetail, getImageUrl } from '../services/tmdbService';
 
 function formatDate(date) {
   if (!date) return 'TBA';
@@ -37,7 +20,11 @@ function formatRuntime(minutes) {
 }
 
 function MovieDetailPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { mediaType, id } = useParams();
+  const { currentUser } = useAuth();
+  const { isWatchlisted, toggleWatchlist, recordContinueWatching } = useMediaLibrary();
   const [movie, setMovie] = useState(null);
   const [cast, setCast] = useState([]);
   const [crew, setCrew] = useState([]);
@@ -47,11 +34,17 @@ function MovieDetailPage() {
   const [recommendations, setRecommendations] = useState([]);
   const [similar, setSimilar] = useState([]);
   const [reviews, setReviews] = useState([]);
-  const [watchlisted, setWatchlisted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [watchProviders, setWatchProviders] = useState([]);
+
+  usePageMeta({
+    title: movie?.title || 'Title',
+    canonicalPath: `/${mediaType}/${id}`,
+    description: movie?.overview || 'Explore cast, trailers, recommendations, and where-to-watch information on Dailyvine.',
+    image: movie?.backdrop || '/favicon.svg'
+  });
 
   useEffect(() => {
     const fetchMovieData = async () => {
@@ -59,80 +52,18 @@ function MovieDetailPage() {
       setError('');
 
       try {
-        const storedWatchlist = JSON.parse(localStorage.getItem('watchlist') || '[]');
-        setWatchlisted(storedWatchlist.includes(Number(id)));
-
-        const [detailsRes, creditsRes, videosRes, imagesRes, recommendationsRes, similarRes, reviewsRes, providersRes] = await Promise.all([
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/credits`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/videos`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/images`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/recommendations`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/similar`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/reviews`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          }),
-          axios.get(`https://api.themoviedb.org/3/${mediaType}/${id}/watch/providers`, {
-            headers: { Authorization: `Bearer ${TMDB_ACCESS_TOKEN}` }
-          })
-        ]);
-
-        const details = detailsRes.data;
-        setMovie({
-          ...details,
-          id: details.id,
-          title: details.title || details.name,
-          tagline: details.tagline,
-          overview: details.overview,
-          runtime: details.runtime || details.episode_run_time?.[0],
-          release_date: details.release_date || details.first_air_date,
-          vote_average: details.vote_average,
-          genres: details.genres || [],
-          production_companies: details.production_companies || [],
-          spoken_languages: details.spoken_languages || [],
-          production_countries: details.production_countries || [],
-          poster: details.poster_path ? `${POSTER_BASE}${details.poster_path}` : '/images/placeholder.jpg',
-          backdrop: details.backdrop_path ? `${BACKDROP_BASE}${details.backdrop_path}` : '/images/placeholder.jpg',
-          year: (details.release_date || details.first_air_date || '').slice(0, 4) || 'TBA',
-          genre: details.genres?.[0]?.name || 'Drama',
-          belongs_to_collection: details.belongs_to_collection || null,
-          budget: details.budget,
-          revenue: details.revenue,
-          status: details.status,
-          homepage: details.homepage,
-          imdb_id: details.imdb_id,
-          original_language: details.original_language,
-          mediaType
-        });
-
-        setCast((creditsRes.data.cast || []).slice(0, 12));
-        setCrew(creditsRes.data.crew || []);
-
-        const videoResults = videosRes.data.results || [];
-        const officialTrailer = videoResults.find(
-          (video) => video.site === 'YouTube' && video.type === 'Trailer' && video.official
-        );
-        setTrailer(officialTrailer || videoResults[0] || null);
-        setTrailers(videoResults.filter((video) => video.site === 'YouTube').slice(0, 4));
-        setGallery((imagesRes.data.backdrops || []).slice(0, 10));
-        setRecommendations((recommendationsRes.data.results || []).slice(0, 8).map((item) => normalizeMovie(item, 'movie')));
-        setSimilar((similarRes.data.results || []).slice(0, 8).map((item) => normalizeMovie(item, 'movie')));
-        setReviews((reviewsRes.data.results || []).slice(0, 3));
-
-        const providers = providersRes.data.results?.US?.flatrate || providersRes.data.results?.US?.rent || providersRes.data.results?.US?.buy || [];
-        setWatchProviders(providers.slice(0, 6));
+        const response = await fetchMediaDetail(mediaType, id);
+        setMovie(response.movie);
+        setCast(response.cast);
+        setCrew(response.crew);
+        setTrailer(response.trailer);
+        setTrailers(response.trailers);
+        setGallery(response.gallery);
+        setRecommendations(response.recommendations);
+        setSimilar(response.similar);
+        setReviews(response.reviews);
+        setWatchProviders(response.watchProviders);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         setError('We could not load this title right now. Please try again shortly.');
       } finally {
@@ -141,25 +72,30 @@ function MovieDetailPage() {
     };
 
     fetchMovieData();
-  }, [id]);
+  }, [id, mediaType]);
 
-  const handleWatchlistToggle = () => {
-    const storedWatchlist = JSON.parse(localStorage.getItem('watchlist') || '[]');
-    const numericId = Number(id);
-    const nextWatchlist = storedWatchlist.includes(numericId)
-      ? storedWatchlist.filter((item) => item !== numericId)
-      : [...storedWatchlist, numericId];
+  useEffect(() => {
+    if (!movie) return;
+    recordContinueWatching(movie);
+  }, [movie, recordContinueWatching]);
 
-    localStorage.setItem('watchlist', JSON.stringify(nextWatchlist));
-    setWatchlisted(nextWatchlist.includes(numericId));
+  const watchlisted = useMemo(() => (movie ? isWatchlisted(movie) : false), [isWatchlisted, movie]);
+
+  const handleWatchlistToggle = async () => {
+    if (!movie) return;
+
+    const result = await toggleWatchlist(movie);
+    if (result?.requiresAuth) {
+      navigate(ROUTES.login, { state: { from: location } });
+    }
   };
 
   if (loading) {
-    return <section className="page-shell"><div className="empty-state">Loading movie details...</div></section>;
+    return <section className="page-shell"><div className="empty-state">Loading title details...</div></section>;
   }
 
   if (error || !movie) {
-    return <section className="page-shell"><div className="empty-state">{error || 'Movie not found.'}</div></section>;
+    return <section className="page-shell"><div className="empty-state">{error || 'Title not found.'}</div></section>;
   }
 
   const director = crew.find((person) => person.job === 'Director');
@@ -187,9 +123,12 @@ function MovieDetailPage() {
               <button className="btn btn-primary" onClick={handleWatchlistToggle}>
                 {watchlisted ? 'Remove from Watchlist' : 'Add to Watchlist'}
               </button>
-              <Link className="btn btn-secondary" to="/movies">Browse Catalog</Link>
+              <Link className="btn btn-secondary" to={movie.mediaType === 'tv' ? ROUTES.tvShows : ROUTES.movies}>
+                Browse Catalog
+              </Link>
               {movie.homepage ? <a className="btn btn-secondary" href={movie.homepage} target="_blank" rel="noreferrer">Official Site</a> : null}
               {movie.imdb_id ? <a className="btn btn-secondary" href={`https://www.imdb.com/title/${movie.imdb_id}/`} target="_blank" rel="noreferrer">IMDb</a> : null}
+              {!currentUser ? <Link className="btn btn-secondary" to={ROUTES.login} state={{ from: location }}>Sign in to sync</Link> : null}
             </div>
           </div>
           <div className="detail-poster-card">
@@ -228,10 +167,10 @@ function MovieDetailPage() {
             <h2>Full Cast</h2>
             <div className="cast-row">
               {cast.map((person) => (
-                <article className="cast-card" key={person.credit_id || person.id}>
+                <Link className="cast-card" key={person.credit_id || person.id} to={ROUTES.actor(person.id)}>
                   <div className="cast-photo">
                     {person.profile_path ? (
-                      <img src={`${PROFILE_BASE}${person.profile_path}`} alt={person.name} />
+                      <img src={person.image} alt={person.name} loading="lazy" />
                     ) : (
                       <span>{person.name?.charAt(0) || 'C'}</span>
                     )}
@@ -240,7 +179,7 @@ function MovieDetailPage() {
                     <h3>{person.name}</h3>
                     <p>{person.character || 'Cast'}</p>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           </section>
@@ -291,9 +230,10 @@ function MovieDetailPage() {
                 {gallery.map((image, index) => (
                   <img
                     key={`${image.file_path}-${index}`}
-                    src={`${GALLERY_BASE}${image.file_path}`}
+                    src={getImageUrl(image.file_path, 'gallery')}
                     alt={`${movie.title} gallery ${index + 1}`}
-                    onClick={() => setSelectedImage(`${GALLERY_BASE}${image.file_path}`)}
+                    onClick={() => setSelectedImage(getImageUrl(image.file_path, 'gallery'))}
+                    loading="lazy"
                   />
                 ))}
               </div>
@@ -366,7 +306,7 @@ function MovieDetailPage() {
               <div className="provider-list">
                 {watchProviders.map((provider) => (
                   <div key={provider.provider_id} className="provider-pill">
-                    {provider.logo_path ? <img src={`${POSTER_BASE}${provider.logo_path}`} alt={provider.provider_name} /> : null}
+                    {provider.logo_path ? <img src={getImageUrl(provider.logo_path, 'poster')} alt={provider.provider_name} loading="lazy" /> : null}
                     <span>{provider.provider_name}</span>
                   </div>
                 ))}
@@ -398,36 +338,35 @@ function MovieDetailPage() {
 
       {recommendations.length ? (
         <section className="detail-section detail-section--wide">
-          <MovieRow title="Recommended for You" subtitle="Curated picks" items={recommendations} />
+          <MovieRow title={movie.mediaType === 'tv' ? 'Recommended Shows' : 'Recommended Movies'} subtitle="Curated picks from TMDB" items={recommendations} />
         </section>
       ) : null}
 
       {similar.length ? (
-  <section className="detail-section detail-section--wide">
-    <MovieRow
-      title="More Like This"
-      subtitle="You may also enjoy"
-      items={similar}
-    />
-  </section>
-) : null}
+        <section className="detail-section detail-section--wide">
+          <MovieRow
+            title={movie.mediaType === 'tv' ? 'Similar Shows' : 'Similar Movies'}
+            subtitle="You may also enjoy"
+            items={similar}
+          />
+        </section>
+      ) : null}
 
-{selectedImage && (
-  <div
-    className="lightbox"
-    onClick={() => setSelectedImage(null)}
-  >
-    <img
-      src={selectedImage}
-      alt="Gallery"
-      className="lightbox-image"
-      onClick={(e) => e.stopPropagation()}
-    />
-  </div>
-)}
-
-</section>
-);
+      {selectedImage ? (
+        <div
+          className="lightbox"
+          onClick={() => setSelectedImage(null)}
+        >
+          <img
+            src={selectedImage}
+            alt="Gallery"
+            className="lightbox-image"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 export default MovieDetailPage;

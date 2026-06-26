@@ -1,26 +1,22 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useMediaLibrary } from '../contexts/MediaLibraryContext';
+import { ROUTES } from '../constants/routes';
 
 function MovieCard({ item }) {
-  const [watchlisted, setWatchlisted] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const saved = JSON.parse(localStorage.getItem('watchlist') || '[]');
-      return saved.includes(Number(item.id));
-    } catch {
-      return false;
-    }
-  });
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isWatchlisted, toggleWatchlist } = useMediaLibrary();
+  const watchlisted = isWatchlisted(item);
 
-  const handleWatchlistToggle = (event) => {
+  const handleWatchlistToggle = async (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const stored = JSON.parse(localStorage.getItem('watchlist') || '[]');
-    const next = stored.includes(Number(item.id))
-      ? stored.filter((entry) => entry !== Number(item.id))
-      : [...stored, Number(item.id)];
-    localStorage.setItem('watchlist', JSON.stringify(next));
-    setWatchlisted(next.includes(Number(item.id)));
+
+    const result = await toggleWatchlist(item);
+
+    if (result?.requiresAuth) {
+      navigate(ROUTES.login, { state: { from: location } });
+    }
   };
 
   return (
@@ -45,7 +41,7 @@ function MovieCard({ item }) {
         </div>
         <p className="card-description">{item.description || 'A premium streaming pick.'}</p>
         <div className="card-actions">
-          <Link className="btn btn-primary btn-sm" to={`/${item.mediaType}/${item.id}`}>Play</Link>
+          <Link className="btn btn-primary btn-sm" to={ROUTES.mediaDetail(item.mediaType, item.id)}>Open</Link>
           <button className="btn btn-secondary btn-sm" onClick={handleWatchlistToggle}>{watchlisted ? 'Saved' : 'Watchlist'}</button>
         </div>
       </div>

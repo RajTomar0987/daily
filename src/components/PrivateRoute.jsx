@@ -1,1 +1,19 @@
-import React from \'react\';\nimport { Navigate } from \'react-router-dom\';\nimport { useAuth } from \'../contexts/AuthContext\';\n\nexport default function PrivateRoute({ children }) {\n  const { currentUser, loading } = useAuth();\n\n  if (loading) {\n    return <div className=\"empty-state\">Loading...</div>; // Or a more elaborate loading spinner\n  }\n\  return currentUser ? children : <Navigate to=\"/login\" />;\n}\n
+import React from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+
+export default function PrivateRoute({ children }) {
+  const { currentUser, initializing } = useAuth();
+  const location = useLocation();
+
+  if (initializing) {
+    return (
+      <section className="page-shell auth-status" aria-live="polite">
+        <div className="loading-spinner" aria-hidden="true" />
+        <div className="empty-state">Checking your account...</div>
+      </section>
+    );
+  }
+
+  return currentUser ? children : <Navigate to="/login" replace state={{ from: location }} />;
+}

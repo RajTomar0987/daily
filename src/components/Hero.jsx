@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../constants/routes';
 
 function Hero({ items = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -29,8 +31,8 @@ function Hero({ items = [] }) {
             <span className="meta-pill">{movie.mediaType === 'tv' ? 'Series' : 'Movie'}</span>
           </div>
           <div className="hero-actions">
-            <a className="btn btn-primary" href={`/movie/${movie.id || movie.key}`}>Watch Now</a>
-            <a className="btn btn-secondary" href="/movies">Browse Catalog</a>
+            <Link className="btn btn-primary" to={ROUTES.mediaDetail(movie.mediaType, movie.id || movie.key)}>Watch Now</Link>
+            <Link className="btn btn-secondary" to={ROUTES.movies}>Browse Catalog</Link>
           </div>
         </div>
       </div>
