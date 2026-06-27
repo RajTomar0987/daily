@@ -4,7 +4,7 @@ import { ROUTES } from '../constants/routes';
 function Footer() {
   return (
     <footer className="footer">
-      <p>© 2026 Dailyvine. All rights reserved.</p>
+      <p>(c) 2026 Dailyvine. All rights reserved.</p>
       <div className="footer-links">
         <Link to={ROUTES.profile}>Profile</Link>
         <Link to={ROUTES.watchlist}>Watchlist</Link>

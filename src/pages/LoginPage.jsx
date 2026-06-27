@@ -66,7 +66,7 @@ function LoginPage() {
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-form__field">
               <label htmlFor="email">Email</label>
-              <input type="email" id="email" ref={emailRef} placeholder="you@example.com" required />
+              <input type="email" id="email" ref={emailRef} placeholder="you@example.com" autoComplete="email" required />
             </div>
             <div className="auth-form__field">
               <label htmlFor="password">Password</label>
@@ -76,6 +76,7 @@ function LoginPage() {
                   id="password"
                   ref={passwordRef}
                   placeholder="Enter your password"
+                  autoComplete="current-password"
                   required
                 />
                 <button
@@ -102,7 +103,7 @@ function LoginPage() {
           <div className="auth-divider">
             <span>or</span>
           </div>
-          <button onClick={handleGoogleSignIn} className="btn auth-card__google" disabled={loading}>
+          <button type="button" onClick={handleGoogleSignIn} className="btn auth-card__google" disabled={loading}>
             <span className="auth-card__google-mark" aria-hidden="true">G</span>
             {loading ? 'Connecting...' : 'Google Sign In'}
           </button>

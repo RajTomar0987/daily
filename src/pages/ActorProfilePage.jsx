@@ -58,7 +58,7 @@ function ActorProfilePage() {
   }, [actor?.alsoAppearsIn, filmographyQuery]);
 
   const biography = actor?.person?.biography || '';
-  const biographyPreview = biography.length > 360 ? `${biography.slice(0, 360).trim()}…` : biography;
+  const biographyPreview = biography.length > 360 ? `${biography.slice(0, 360).trim()}...` : biography;
 
   if (loading) {
     return <section className="page-shell"><div className="empty-state">Loading actor profile...</div></section>;
@@ -77,7 +77,7 @@ function ActorProfilePage() {
           <div className="detail-hero__copy">
             <p className="eyebrow">{person.knownForDepartment}</p>
             <h1>{person.name}</h1>
-            <p className="detail-tagline">{person.also_known_as?.slice(0, 3).join(' • ') || 'TMDB person profile'}</p>
+            <p className="detail-tagline">{person.also_known_as?.slice(0, 3).join(' - ') || 'TMDB person profile'}</p>
             <div className="meta-line">
               <span className="meta-pill">{person.gender === 1 ? 'Actor' : person.gender === 2 ? 'Actor' : person.knownForDepartment}</span>
               <span className="meta-pill">{person.popularity?.toFixed?.(0) || '0'} popularity</span>

@@ -44,6 +44,7 @@ function SearchBar({ items = [], initialQuery = '', onInstantChange, variant = '
   const [compactOpen, setCompactOpen] = useState(false);
   const debouncedQuery = useDebounce(query, 280);
   const isNavbar = variant === 'navbar';
+  const suggestionsId = `${variant}-search-suggestions`;
 
   useEffect(() => {
     setQuery(initialQuery);
@@ -118,7 +119,7 @@ function SearchBar({ items = [], initialQuery = '', onInstantChange, variant = '
         id: item.id,
         key: item.key,
         title: item.title,
-        subtitle: `${item.genre} • ${item.year}`,
+        subtitle: `${item.genre} - ${item.year}`,
         mediaType: item.mediaType,
         type: 'title'
       }));
@@ -249,6 +250,7 @@ function SearchBar({ items = [], initialQuery = '', onInstantChange, variant = '
           aria-label="Search Dailyvine"
           aria-expanded={open}
           aria-autocomplete="list"
+          aria-controls={open ? suggestionsId : undefined}
         />
         <button type="submit" className="nav-search__submit" aria-label="Search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -258,7 +260,7 @@ function SearchBar({ items = [], initialQuery = '', onInstantChange, variant = '
         </button>
       </div>
       {open ? (
-        <div className="search-suggestions" role="listbox">
+        <div className="search-suggestions" id={suggestionsId} role="listbox">
           {loadingSuggestions && query.trim() ? (
             <div className="search-skeleton-list" aria-hidden="true">
               {Array.from({ length: 3 }).map((_, index) => <div key={index} className="search-skeleton" />)}

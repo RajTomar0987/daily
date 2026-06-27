@@ -76,6 +76,17 @@ function Navbar() {
     ] : [])
   ];
 
+  const desktopNavItems = [
+    { label: 'Home', to: ROUTES.home },
+    { label: 'Movies', to: ROUTES.movies },
+    { label: 'Anime', to: ROUTES.anime },
+    { label: 'TV Shows', to: ROUTES.tvShows },
+    ...(currentUser ? [
+      { label: 'Watchlist', to: ROUTES.watchlist },
+      { label: 'Continue Watching', to: ROUTES.continueWatching }
+    ] : [])
+  ];
+
   return (
     <header className="topbar">
       <nav className="navbar" aria-label="Primary navigation">
@@ -93,12 +104,11 @@ function Navbar() {
         </button>
         <Link to={ROUTES.home} className="brand">Dailyvine</Link>
         <div className="nav-links">
-          <NavLink to={ROUTES.home}>Home</NavLink>
-          <NavLink to={ROUTES.movies}>Movies</NavLink>
-          <NavLink to={ROUTES.anime}>Anime</NavLink>
-          <NavLink to={ROUTES.tvShows}>TV Shows</NavLink>
-          <NavLink to={ROUTES.watchlist}>Watchlist</NavLink>
-          <NavLink to={ROUTES.continueWatching}>Continue Watching</NavLink>
+          {desktopNavItems.map((item) => (
+            <NavLink key={item.to} to={item.to}>
+              {item.label}
+            </NavLink>
+          ))}
         </div>
         <div className="nav-actions">
           <SearchBar variant="navbar" />

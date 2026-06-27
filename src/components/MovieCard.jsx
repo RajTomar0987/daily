@@ -37,11 +37,11 @@ function MovieCard({ item }) {
       tabIndex={0}
       aria-label={`Open ${item.title}`}
     >
-      <div className="card-preview" style={{ backgroundImage: `url('${item.backdrop}')` }} />
+      <div className="card-preview" style={{ backgroundImage: item.backdrop ? `url('${item.backdrop}')` : undefined }} />
       <img className="movie-poster" src={item.poster} alt={`${item.title} poster`} loading="lazy" decoding="async" />
       <div className="card-top">
         <span className="quality-badge">{item.mediaType === 'tv' ? 'SERIES' : '4K'}</span>
-        <span className="rating-badge">★ {item.rating}</span>
+        <span className="rating-badge">Rating {item.rating}</span>
       </div>
       <div className="card-content">
         <h3 className="card-title">{item.title}</h3>
@@ -53,7 +53,7 @@ function MovieCard({ item }) {
       <div className="card-hover">
         <div className="card-hover__top">
           <span className="quality-badge">{item.mediaType === 'tv' ? 'SERIES' : '4K'}</span>
-          <span className="rating-badge">★ {item.rating}</span>
+          <span className="rating-badge">Rating {item.rating}</span>
         </div>
         <p className="card-description">{item.description || 'A premium streaming pick.'}</p>
         <div className="card-actions">
@@ -64,7 +64,14 @@ function MovieCard({ item }) {
           >
             Open
           </Link>
-          <button className="btn btn-secondary btn-sm" onClick={handleWatchlistToggle}>{watchlisted ? 'Saved' : 'Watchlist'}</button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleWatchlistToggle}
+            aria-pressed={watchlisted}
+          >
+            {watchlisted ? 'Saved' : 'Watchlist'}
+          </button>
         </div>
       </div>
     </article>

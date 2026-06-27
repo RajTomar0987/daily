@@ -19,10 +19,20 @@ function SignupPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (passwordRef.current.value !== confirmPasswordRef.current.value) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    if (passwordRef.current.value.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
     try {
       setError('');
       await signup(emailRef.current.value, passwordRef.current.value, displayNameRef.current.value);
-      navigate('/');
+      navigate(ROUTES.home, { replace: true });
     } catch (err) {
       // setError is already called in AuthContext, so just log or handle further if needed
     }
@@ -38,14 +48,14 @@ function SignupPage() {
   }
 
   return (
-    <section className="auth-page auth-page--login">
+    <section className="auth-page auth-page--signup">
       <div className="auth-page__backdrop">
         <div className="auth-page__showcase">
-          <p className="auth-page__eyebrow">Dailyvine originals</p>
-          <h1>Welcome back to your premium discovery lounge.</h1>
+          <p className="auth-page__eyebrow">Start your collection</p>
+          <h1>Build a discovery lounge that follows you.</h1>
           <p className="auth-page__description">
-            Pick up your watchlist, continue where you left off, and unlock a more cinematic way to discover movies,
-            series, and anime on Dailyvine.
+            Create a Dailyvine profile to save titles, track recent discoveries, and keep your movie, series, and anime
+            picks synced across screens.
           </p>
           <div className="auth-page__feature-list" aria-hidden="true">
             <span>Curated recommendations</span>
@@ -67,11 +77,11 @@ function SignupPage() {
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-form__field">
               <label htmlFor="displayName">Display Name</label>
-              <input type="text" id="displayName" ref={displayNameRef} placeholder="Your profile name" required />
+              <input type="text" id="displayName" ref={displayNameRef} placeholder="Your profile name" autoComplete="name" required />
             </div>
             <div className="auth-form__field">
               <label htmlFor="email">Email</label>
-              <input type="email" id="email" ref={emailRef} placeholder="you@example.com" required />
+              <input type="email" id="email" ref={emailRef} placeholder="you@example.com" autoComplete="email" required />
             </div>
             <div className="auth-form__field">
               <label htmlFor="password">Password</label>
@@ -81,6 +91,7 @@ function SignupPage() {
                   id="password"
                   ref={passwordRef}
                   placeholder="Create your password"
+                  autoComplete="new-password"
                   required
                 />
                 <button
@@ -101,6 +112,7 @@ function SignupPage() {
                   id="confirmPassword"
                   ref={confirmPasswordRef}
                   placeholder="Confirm your password"
+                  autoComplete="new-password"
                   required
                 />
                 <button
@@ -120,7 +132,7 @@ function SignupPage() {
           <div className="auth-divider">
             <span>or</span>
           </div>
-          <button onClick={handleGoogleSignIn} className="btn auth-card__google" disabled={loading}>
+          <button type="button" onClick={handleGoogleSignIn} className="btn auth-card__google" disabled={loading}>
             <span className="auth-card__google-mark" aria-hidden="true">G</span>
             {loading ? 'Connecting...' : 'Google Sign Up'}
           </button>

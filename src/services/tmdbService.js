@@ -216,7 +216,7 @@ export async function fetchSearchSuggestions(query) {
         id: item.id,
         key: item.key,
         title: item.title,
-        subtitle: `${item.genre} • ${item.year}`,
+        subtitle: `${item.genre} - ${item.year}`,
         mediaType: item.mediaType,
         type: 'title'
       })),
@@ -224,7 +224,7 @@ export async function fetchSearchSuggestions(query) {
         id: person.id,
         key: person.key,
         title: person.name,
-        subtitle: `${person.knownForDepartment} • ${person.knownFor}`,
+        subtitle: `${person.knownForDepartment} - ${person.knownFor}`,
         mediaType: 'person',
         type: 'person'
       }))

@@ -53,7 +53,7 @@ function buildLocalStats(watchlistItems = null, continueWatchingItems = null) {
     .map((item, index) => ({
       id: item.id || item.tmdbId || item.key || `recent-${index}`,
       title: item.title || 'Untitled',
-      subtitle: [item.genre, item.year].filter(Boolean).join(' • ') || 'Recently viewed title',
+      subtitle: [item.genre, item.year].filter(Boolean).join(' - ') || 'Recently viewed title',
       poster: item.poster || FALLBACK_IMAGE
     }));
 

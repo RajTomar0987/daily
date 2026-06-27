@@ -44,12 +44,12 @@ function ContinueWatchingPage() {
                     <span className="meta-pill">{item.genre}</span>
                   </div>
                   <h2>{item.title}</h2>
-                  <p>{item.description}</p>
+                  <p>{item.description || 'Jump back into this Dailyvine title.'}</p>
                   <div className="continue-progress">
                     <div className="continue-progress__track">
                       <div className="continue-progress__fill" style={{ width: `${progress}%` }} />
                     </div>
-                    <span>Resume progress</span>
+                    <span>{progress}% watched</span>
                   </div>
                   <Link className="btn btn-primary continue-card__cta" to={ROUTES.mediaDetail(item.mediaType, item.id)}>
                     Continue Watching

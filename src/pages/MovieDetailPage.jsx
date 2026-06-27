@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import MovieRow from '../components/MovieRow';
+import PageLoader from '../components/PageLoader';
 import { ROUTES } from '../constants/routes';
 import { useAuth } from '../contexts/AuthContext';
 import { useMediaLibrary } from '../contexts/MediaLibraryContext';
@@ -75,6 +76,19 @@ function MovieDetailPage() {
   }, [id, mediaType]);
 
   useEffect(() => {
+    if (!selectedImage) return undefined;
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedImage(null);
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [selectedImage]);
+
+  useEffect(() => {
     if (!movie) return;
     recordContinueWatching(movie);
   }, [movie, recordContinueWatching]);
@@ -91,7 +105,7 @@ function MovieDetailPage() {
   };
 
   if (loading) {
-    return <section className="page-shell"><div className="empty-state">Loading title details...</div></section>;
+    return <PageLoader label="Loading title details..." />;
   }
 
   if (error || !movie) {
@@ -118,7 +132,7 @@ function MovieDetailPage() {
               <span className="meta-pill">{formatRuntime(movie.runtime)}</span>
               <span className="meta-pill">TMDB {movie.vote_average?.toFixed(1)}</span>
             </div>
-            <p className="hero-text">{movie.overview}</p>
+            <p className="hero-text">{movie.overview || 'Story details are not available for this title yet.'}</p>
             <div className="detail-actions">
               <button className="btn btn-primary" onClick={handleWatchlistToggle}>
                 {watchlisted ? 'Remove from Watchlist' : 'Add to Watchlist'}
@@ -160,7 +174,7 @@ function MovieDetailPage() {
 
           <section className="detail-section">
             <h2>Story</h2>
-            <p className="detail-description">{movie.overview}</p>
+            <p className="detail-description">{movie.overview || 'Story details are not available for this title yet.'}</p>
           </section>
 
           <section className="detail-section">
@@ -250,7 +264,7 @@ function MovieDetailPage() {
                       <h3>{review.author}</h3>
                       <span>{review.author_details?.rating ? `${review.author_details.rating}/10` : 'Featured'}</span>
                     </div>
-                    <p>{review.content?.slice(0, 500)}{review.content?.length > 500 ? '…' : ''}</p>
+                    <p>{review.content?.slice(0, 500)}{review.content?.length > 500 ? '...' : ''}</p>
                   </article>
                 ))}
               </div>
@@ -356,7 +370,13 @@ function MovieDetailPage() {
         <div
           className="lightbox"
           onClick={() => setSelectedImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
         >
+          <button type="button" className="lightbox-close" onClick={() => setSelectedImage(null)} aria-label="Close image preview">
+            Close
+          </button>
           <img
             src={selectedImage}
             alt="Gallery"
