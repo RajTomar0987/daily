@@ -36,6 +36,7 @@ function App() {
               <Route path={ROUTES.movies} element={<MoviesPage />} />
               <Route path={ROUTES.anime} element={<AnimePage />} />
               <Route path={ROUTES.tvShows} element={<TVShowsPage />} />
+              <Route path="/tv-shows" element={<TVShowsPage />} />
               <Route
                 path={ROUTES.continueWatching}
                 element={(

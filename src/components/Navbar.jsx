@@ -206,7 +206,7 @@ function Navbar() {
 
           <div className="mobile-drawer__links">
             {mobileNavItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className="mobile-drawer__link">
+              <NavLink key={item.to} to={item.to} className="mobile-drawer__link" onClick={() => setMobileMenuOpen(false)}>
                 {item.label}
               </NavLink>
             ))}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import MovieRow from '../components/MovieRow';
+import MediaGrid from '../components/MediaGrid';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { CATALOG_CONFIGS, fetchCatalog } from '../services/tmdbService';
 
@@ -38,7 +38,15 @@ function AnimePage() {
         </div>
       </div>
       {error ? <div className="empty-state">{error}</div> : null}
-      <MovieRow title="Anime Picks" subtitle="Popular Japanese animation" items={items} loading={loading} />
+      <section className="content-row catalog-grid-section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Popular Japanese animation</p>
+            <h2>Anime Picks</h2>
+          </div>
+        </div>
+        <MediaGrid items={items} loading={loading} emptyMessage="No anime titles found." />
+      </section>
     </section>
   );
 }
