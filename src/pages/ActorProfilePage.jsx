@@ -19,6 +19,7 @@ function ActorProfilePage() {
   const { id } = useParams();
   const [actor, setActor] = useState(null);
   const [filmographyQuery, setFilmographyQuery] = useState('');
+  const [showFullBiography, setShowFullBiography] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -56,6 +57,9 @@ function ActorProfilePage() {
     ));
   }, [actor?.alsoAppearsIn, filmographyQuery]);
 
+  const biography = actor?.person?.biography || '';
+  const biographyPreview = biography.length > 360 ? `${biography.slice(0, 360).trim()}…` : biography;
+
   if (loading) {
     return <section className="page-shell"><div className="empty-state">Loading actor profile...</div></section>;
   }
@@ -79,7 +83,16 @@ function ActorProfilePage() {
               <span className="meta-pill">{person.popularity?.toFixed?.(0) || '0'} popularity</span>
               <span className="meta-pill">{person.place_of_birth || 'Place unavailable'}</span>
             </div>
-            <p className="hero-text">{person.biography || 'Biography unavailable for this actor.'}</p>
+            <p className="hero-text">{showFullBiography ? (person.biography || 'Biography unavailable for this actor.') : (biographyPreview || 'Biography unavailable for this actor.')}</p>
+            {person.biography && person.biography.length > 360 ? (
+              <button
+                type="button"
+                className="btn btn-secondary actor-bio-toggle"
+                onClick={() => setShowFullBiography((current) => !current)}
+              >
+                {showFullBiography ? 'Read Less' : 'Read More'}
+              </button>
+            ) : null}
             <div className="detail-actions">
               <Link className="btn btn-secondary" to={ROUTES.search}>Back to Search</Link>
               {profiles.instagram ? <a className="btn btn-secondary" href={profiles.instagram} target="_blank" rel="noreferrer">Instagram</a> : null}
@@ -97,7 +110,20 @@ function ActorProfilePage() {
         <div className="detail-main">
           <section className="detail-section">
             <h2>Biography</h2>
-            <p className="detail-description">{person.biography || 'A biography is not available for this actor yet.'}</p>
+            <div className="actor-biography">
+              <p className="detail-description">
+                {showFullBiography ? (person.biography || 'A biography is not available for this actor yet.') : (biographyPreview || 'A biography is not available for this actor yet.')}
+              </p>
+              {person.biography && person.biography.length > 360 ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary actor-bio-toggle"
+                  onClick={() => setShowFullBiography((current) => !current)}
+                >
+                  {showFullBiography ? 'Read Less' : 'Read More'}
+                </button>
+              ) : null}
+            </div>
           </section>
 
           <section className="detail-section">
